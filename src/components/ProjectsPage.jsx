@@ -24,11 +24,10 @@ function ProgressDots({ total, current, onSelect }) {
           key={i}
           onClick={() => onSelect(i)}
           aria-label={`Go to project ${i + 1}`}
-          className={`h-[3px] rounded-full transition-all duration-300 cursor-pointer ${
-            i === current
-              ? 'w-6 bg-netflix-red shadow-[0_0_6px_rgba(229,9,20,0.8)]'
-              : 'w-2 bg-neutral-600 hover:bg-neutral-400'
-          }`}
+          className={`h-[3px] rounded-full transition-all duration-300 cursor-pointer ${i === current
+            ? 'w-6 bg-netflix-red shadow-[0_0_6px_rgba(229,9,20,0.8)]'
+            : 'w-2 bg-neutral-600 hover:bg-neutral-400'
+            }`}
         />
       ))}
     </div>
@@ -112,11 +111,10 @@ function BillboardSlide({ project, onExplore }) {
             {(project.metrics || []).slice(0, 3).map((m, i) => (
               <span
                 key={i}
-                className={`px-2.5 py-1 rounded bg-black/60 border backdrop-blur-sm ${
-                  i === 2
-                    ? 'border-netflix-red/50 text-netflix-red font-semibold'
-                    : 'border-neutral-700/80'
-                }`}
+                className={`px-2.5 py-1 rounded bg-black/60 border backdrop-blur-sm ${i === 2
+                  ? 'border-netflix-red/50 text-netflix-red font-semibold'
+                  : 'border-neutral-700/80'
+                  }`}
               >
                 {m.label}: {m.value}
               </span>
@@ -286,7 +284,7 @@ export default function ProjectsPage({
   };
 
   return (
-    <div className="relative min-h-screen bg-[#080808] text-white pt-8 sm:pt-12 pb-24 select-none overflow-x-hidden">
+    <div className="relative bg-[#080808] text-white pt-8 sm:pt-12 pb-10 sm:pb-14 select-none overflow-x-hidden">
 
       {/* 1. CHAPTER INTRO */}
       <section className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 sm:pb-12 text-center">

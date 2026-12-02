@@ -5,6 +5,8 @@
 @layer base {
   :root {
     color-scheme: dark;
+    --nav-height: 64px;
+    --contact-footer-height: 50px;
   }
 
   html,
@@ -149,7 +151,20 @@
 /* Smooth Scrolling Anchor Behavior & Padding */
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 80px;
+  scroll-padding-top: var(--nav-height, 64px);
+}
+
+/* Desktop Theater Height Helper (remaining height below fixed navbar and above end-credit footer) */
+.contact-theater-stage {
+  --theater-h: calc(100dvh - var(--nav-height, 64px) - var(--contact-footer-height, 48px));
+}
+
+/* On short desktop screens, tighten inner screen whitespace before shrinking text */
+@media (min-width: 768px) and (max-height: 820px) {
+  .contact-screen-inner {
+    padding-top: 2% !important;
+    padding-bottom: 2% !important;
+  }
 }
 
 /* Cinematic Red Transition Flare */
@@ -158,4 +173,10 @@ html {
       rgba(229, 9, 20, 0.38) 0%,
       rgba(184, 29, 36, 0.15) 45%,
       transparent 75%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

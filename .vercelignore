@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-ssr
+.git
+scratch
+scratch_door_frames
+scratch_*.jsx
+/*.png
+/*.jpg
+/*.jpeg

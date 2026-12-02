@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Search, Bell, Volume2, VolumeX, Menu, X, FileText, RotateCcw } from 'lucide-react';
 import { sound } from '../utils/soundEffects';
@@ -32,8 +32,34 @@ export default function Navbar({
   const [isMuted, setIsMuted] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const headerRef = useRef(null);
 
   const navItems = ['Home', 'About', 'Tech Stack', 'Projects', 'Contact'];
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof document === 'undefined') return undefined;
+
+    const updateHeight = () => {
+      const h = Math.ceil(el.getBoundingClientRect().height);
+      if (h > 0) {
+        document.documentElement.style.setProperty('--nav-height', `${h}px`);
+      }
+    };
+
+    updateHeight();
+
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(updateHeight);
+      ro.observe(el);
+    }
+    window.addEventListener('resize', updateHeight, { passive: true });
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', updateHeight);
+    };
+  }, [isScrolled]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -55,6 +81,7 @@ export default function Navbar({
   return (
     <>
       <header
+        ref={headerRef}
         className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${isScrolled
           ? 'bg-[#080808]/90 backdrop-blur-md border-b border-neutral-900/60 shadow-[0_4px_30px_rgba(0,0,0,0.8)] py-3 sm:py-3.5'
           : 'bg-gradient-to-b from-black/85 via-black/40 to-transparent py-4 sm:py-5'
