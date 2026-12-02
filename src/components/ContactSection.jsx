@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Check, Copy, ArrowUpRight, ArrowLeft } from 'lucide-react';
 import { sound } from '../utils/soundEffects';
+import { EASE_CINEMA } from '../utils/transitions';
 
 export const CONTACT_EMAIL = 'purvabhadange06@gmail.com';
 export const GITHUB_PROFILE_URL = 'https://github.com/PurvaBhadange';
@@ -371,12 +372,19 @@ export default function ContactSection({
             }}
           />
 
-          {/* Subtle ~180ms warm-ivory screen glow veil on entry (controls remain legible & usable from frame 0) */}
+          {/* Subtle warm horizontal projector light band expanding vertically inside screen (up to 300ms; controls stay usable) */}
           {!prefersReducedMotion && (
-            <div
+            <motion.div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[#1a110c] transition-opacity duration-200 ease-out"
-              style={{ opacity: screenLit ? 0 : 0.22 }}
+              initial={false}
+              animate={
+                screenLit
+                  ? { scaleY: [0.12, 1], opacity: [0.58, 0] }
+                  : { scaleY: 0.12, opacity: 0.2 }
+              }
+              transition={{ duration: 0.28, ease: EASE_CINEMA }}
+              style={{ transformOrigin: 'center' }}
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_95%_65%_at_50%_50%,rgba(255,248,232,0.85)_0%,rgba(243,229,203,0.4)_55%,transparent_100%)]"
             />
           )}
 

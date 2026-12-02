@@ -1,15 +1,17 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import AboutPortalExperience from './components/AboutPortalExperience';
 import EngineeringReelSection from './components/EngineeringReelSection';
 import ProjectsPage from './components/ProjectsPage';
+import ProjectDetailModal from './components/ProjectDetailModal';
 import ContactSection, { INITIAL_CONTACT_DRAFTS } from './components/ContactSection';
 import IntroAnimation from './components/IntroAnimation';
 import ResumeModal from './components/ResumeModal';
 import { AboutQuickModal, SearchModal, NotificationModal } from './components/Modals';
 import { sound } from './utils/soundEffects';
+import { getOrdinaryEntryProps } from './utils/transitions';
 
 function isStandaloneContactPath() {
   if (typeof window === 'undefined') return false;
@@ -28,6 +30,7 @@ function getInitialHashSection() {
 }
 
 export default function App() {
+  const prefersReducedMotion = useReducedMotion();
   const [isStandaloneContact, setIsStandaloneContact] = useState(() => isStandaloneContactPath());
 
   // Show cinematic intro on fresh root landing, skip on deep-linked sections or direct /contact
@@ -46,6 +49,10 @@ export default function App() {
   const [contactDrafts, setContactDrafts] = useState(INITIAL_CONTACT_DRAFTS);
 
   const [selectedProject, setSelectedProject] = useState(null);
+  const [selectedProjectMeta, setSelectedProjectMeta] = useState(null);
+  const selectedProjectMetaRef = useRef(null);
+  const closingViaUiRef = useRef(false);
+
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
@@ -56,6 +63,16 @@ export default function App() {
       ...prev,
       [reasonId]: value,
     }));
+  }, []);
+
+  const restoreProjectOrigin = useCallback((meta) => {
+    if (!meta) return;
+    if (meta.trackEl && typeof meta.trackScrollLeft === 'number') {
+      meta.trackEl.scrollLeft = meta.trackScrollLeft;
+    }
+    if (typeof meta.windowScrollY === 'number' && typeof window !== 'undefined') {
+      window.scrollTo({ top: meta.windowScrollY, behavior: 'auto' });
+    }
   }, []);
 
   // Sync page title cleanly
@@ -76,7 +93,24 @@ export default function App() {
       }
     }
 
-    const handlePopState = () => {
+    const handlePopState = (event) => {
+      // If a UI close already popped the modal entry, ignore duplicate popstate
+      if (closingViaUiRef.current) {
+        closingViaUiRef.current = false;
+        return;
+      }
+
+      // Close open project modal cleanly on browser Back & restore scroll/carousel
+      if (!event.state?.devflexProjectId && selectedProjectMetaRef.current !== undefined) {
+        const meta = selectedProjectMetaRef.current;
+        if (meta) {
+          restoreProjectOrigin(meta);
+        }
+        setSelectedProject(null);
+        setSelectedProjectMeta(null);
+        selectedProjectMetaRef.current = null;
+      }
+
       const onStandaloneContact = isStandaloneContactPath();
       setIsStandaloneContact(onStandaloneContact);
       if (onStandaloneContact) {
@@ -90,7 +124,7 @@ export default function App() {
           setTimeout(() => {
             document.getElementById(sec.id)?.scrollIntoView({ behavior: 'smooth' });
           }, 80);
-        } else {
+        } else if (!event.state?.devflexProjectId) {
           window.scrollTo({ top: 0 });
         }
       }
@@ -98,7 +132,7 @@ export default function App() {
 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  }, [restoreProjectOrigin]);
 
   // Scroll-spy updates active nav item naturally without redirecting or resetting scroll
   useEffect(() => {
@@ -132,14 +166,18 @@ export default function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [isStandaloneContact]);
 
-  const scrollToSection = useCallback((id) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    } else if (id === 'home') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }, []);
+  const scrollToSection = useCallback(
+    (id) => {
+      const el = document.getElementById(id);
+      const behavior = prefersReducedMotion ? 'auto' : 'smooth';
+      if (el) {
+        el.scrollIntoView({ behavior });
+      } else if (id === 'home') {
+        window.scrollTo({ top: 0, behavior });
+      }
+    },
+    [prefersReducedMotion]
+  );
 
   const handleNavigation = (sectionName) => {
     sound.playClick();
@@ -150,10 +188,17 @@ export default function App() {
       return;
     }
 
+    // Close open project modal immediately if visitor navigates via Navbar
+    if (selectedProject) {
+      setSelectedProject(null);
+      setSelectedProjectMeta(null);
+      selectedProjectMetaRef.current = null;
+    }
+
     if (normalized === 'contact') {
       setCurrentPage('Contact');
       if (isStandaloneContact) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
       } else {
         window.history.replaceState(null, '', '#contact');
         scrollToSection('contact');
@@ -200,28 +245,75 @@ export default function App() {
     window.scrollTo({ top: 0 });
   };
 
-  const handleSelectProject = (project) => {
-    sound.playClick();
-    setSelectedProject(project);
-    setCurrentPage('Projects');
+  const handleSelectProject = useCallback(
+    (project, originMeta = null) => {
+      if (!project) return;
+      sound.playClick();
+      setSelectedProject(project);
+      setSelectedProjectMeta(originMeta);
+      selectedProjectMetaRef.current = originMeta;
+      setCurrentPage('Projects');
 
-    if (isStandaloneContact) {
-      setIsStandaloneContact(false);
-      window.history.pushState({}, '', '/#projects');
-    }
-
-    setTimeout(() => {
-      scrollToSection('projects');
-      if (project?.id) {
-        setTimeout(() => {
-          const cardEl = document.getElementById(`project-card-${project.id}`);
-          if (cardEl) {
-            cardEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
-          }
-        }, 120);
+      // Record a single modal history entry so browser Back closes detail view cleanly
+      const targetUrl = isStandaloneContact ? '/#projects' : window.location.href;
+      if (isStandaloneContact) {
+        setIsStandaloneContact(false);
       }
-    }, isStandaloneContact ? 80 : 0);
-  };
+
+      if (typeof window !== 'undefined') {
+        if (window.history.state?.devflexProjectId) {
+          window.history.replaceState(
+            { ...(window.history.state || {}), devflexProjectId: project.id },
+            '',
+            targetUrl
+          );
+        } else {
+          window.history.pushState(
+            { ...(window.history.state || {}), devflexProjectId: project.id },
+            '',
+            targetUrl
+          );
+        }
+      }
+
+      if (isStandaloneContact) {
+        setTimeout(() => {
+          scrollToSection('projects');
+        }, 80);
+      } else if (!originMeta) {
+        // When opened from SearchModal without a card origin, scroll to card context cleanly
+        scrollToSection('projects');
+        if (project?.id) {
+          setTimeout(() => {
+            const cardEl = document.getElementById(`project-card-${project.id}`);
+            if (cardEl) {
+              cardEl.scrollIntoView({
+                behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                block: 'center',
+                inline: 'center',
+              });
+            }
+          }, 120);
+        }
+      }
+    },
+    [isStandaloneContact, scrollToSection, prefersReducedMotion]
+  );
+
+  const handleCloseProject = useCallback(() => {
+    const meta = selectedProjectMetaRef.current;
+    setSelectedProject(null);
+    setSelectedProjectMeta(null);
+    selectedProjectMetaRef.current = null;
+    restoreProjectOrigin(meta);
+
+    if (typeof window !== 'undefined' && window.history.state?.devflexProjectId) {
+      closingViaUiRef.current = true;
+      window.history.back();
+    }
+  }, [restoreProjectOrigin]);
+
+  const routeEntryProps = getOrdinaryEntryProps(prefersReducedMotion);
 
   return (
     <div className="relative min-h-screen bg-[#080808] text-white selection:bg-netflix-red selection:text-white">
@@ -243,7 +335,12 @@ export default function App() {
 
       {isStandaloneContact ? (
         /* DIRECT /contact ROUTE — aligns below --nav-height and reuses the exact same Contact component */
-        <main className="relative" style={{ paddingTop: 'var(--nav-height, 64px)' }}>
+        <motion.main
+          key="route-contact"
+          {...routeEntryProps}
+          className="relative"
+          style={{ paddingTop: 'var(--nav-height, 64px)' }}
+        >
           <section
             id="contact"
             className="relative w-full"
@@ -258,29 +355,17 @@ export default function App() {
               onBackToProjects={() => handleNavigation('Projects')}
             />
           </section>
-        </main>
+        </motion.main>
       ) : (
         /* CONTINUOUS CINEMATIC STREAM: HOME -> ABOUT -> TECH STACK -> PROJECTS -> CONTACT */
-        <main className="relative">
-          {/* Subtle Ambient Red Lighting Sweep that pulses on active section change */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentPage + '-ambient-lighting'}
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: [0, 0.35, 0], scale: [0.96, 1.08, 1.15] }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.85, ease: 'easeInOut' }}
-              className="pointer-events-none fixed inset-0 z-30 bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,rgba(229,9,20,0.28),transparent_75%)]"
-            />
-          </AnimatePresence>
-
+        <motion.main
+          key="route-portfolio"
+          {...routeEntryProps}
+          className="relative"
+        >
           {/* SECTION 1: APPROVED HERO LANDING */}
           <section id="home" className="relative w-full h-screen">
-            <HeroSection
-              onExplore={() => handleNavigation('Projects')}
-              onOpenAbout={() => handleNavigation('About')}
-              onScrollNext={() => handleNavigation('About')}
-            />
+            <HeroSection />
           </section>
 
           {/* SECTION 2: CINEMATIC FILM CLAPPERBOARD & MOVIE DEBUT ABOUT */}
@@ -300,7 +385,9 @@ export default function App() {
           <section id="projects" className="relative w-full">
             <ProjectsPage
               selectedProject={selectedProject}
-              onSelectProject={setSelectedProject}
+              originMeta={selectedProjectMeta}
+              onSelectProject={handleSelectProject}
+              onCloseProject={handleCloseProject}
             />
           </section>
 
@@ -319,10 +406,19 @@ export default function App() {
               onBackToProjects={() => handleNavigation('Projects')}
             />
           </section>
-        </main>
+        </motion.main>
       )}
 
-      {/* 3. INTERACTIVE MODALS */}
+      {/* 3. EXPANDED PROJECT DETAIL MODAL (Single shared instance with FLIP + Back restoration) */}
+      <ProjectDetailModal
+        project={selectedProject}
+        originMeta={selectedProjectMeta}
+        isOpen={!!selectedProject}
+        onClose={handleCloseProject}
+        onSelectProject={handleSelectProject}
+      />
+
+      {/* 4. INTERACTIVE MODALS */}
       <AboutQuickModal
         isOpen={isAboutOpen}
         onClose={() => setIsAboutOpen(false)}

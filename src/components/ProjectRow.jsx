@@ -100,6 +100,7 @@ export default function ProjectRow({
         {/* Scrollable Track (Zero vertical scroll, completely smooth, clean Netflix spacing) */}
         <div
           ref={rowRef}
+          data-project-row-track="true"
           onScroll={handleScroll}
           className="flex items-stretch space-x-3 sm:space-x-4 overflow-x-auto overflow-y-hidden no-scrollbar py-3 px-1 scroll-smooth"
           style={{ overflowY: 'hidden', scrollbarWidth: 'none', msOverflowStyle: 'none' }}

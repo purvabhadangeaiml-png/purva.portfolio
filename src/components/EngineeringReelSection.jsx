@@ -1,10 +1,20 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import FilmstripReel from './FilmstripReel';
 import CertificateAwardsGallery from './CertificateAwardsGallery';
+import { EASE_OUT, EASE_CINEMA, INSTANT_TRANSITION } from '../utils/transitions';
 
 export default function EngineeringReelSection() {
+  const prefersReducedMotion = useReducedMotion();
+  const containerRef = useRef(null);
+  const isInView = useInView(containerRef, { once: true, amount: 0.14 });
+  const isVisible = prefersReducedMotion || isInView;
+
   return (
-    <div className="relative w-full min-h-screen lg:h-screen lg:max-h-screen bg-[#050505] text-white overflow-hidden border-t border-neutral-900 select-none flex flex-col justify-between py-3 sm:py-4 lg:py-5 px-4 sm:px-8 lg:px-12">
+    <div
+      ref={containerRef}
+      className="relative w-full min-h-screen lg:h-screen lg:max-h-screen bg-[#050505] text-white overflow-hidden border-t border-neutral-900 select-none flex flex-col justify-between py-3 sm:py-4 lg:py-5 px-4 sm:px-8 lg:px-12"
+    >
 
       {/* ------------------------------------------------------------- */}
       {/* ATMOSPHERIC BACKGROUND: CRIMSON SMOKE & VIGNETTE             */}
@@ -29,7 +39,12 @@ export default function EngineeringReelSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center mb-1 lg:mb-2">
 
           {/* LEFT EDITORIAL COLUMN (35% width matching reference) */}
-          <div className="lg:col-span-4 flex flex-col justify-center space-y-2.5 sm:space-y-3">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
+            animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 4 }}
+            transition={prefersReducedMotion ? INSTANT_TRANSITION : { duration: 0.2, ease: EASE_OUT }}
+            className="lg:col-span-4 flex flex-col justify-center space-y-2.5 sm:space-y-3"
+          >
 
             {/* DEVFLEX ORIGINALS META TAG */}
             <div className="flex items-center space-x-2.5">
@@ -64,7 +79,7 @@ export default function EngineeringReelSection() {
                 TECHNOLOGIES
               </span>
             </div>
-          </div>
+          </motion.div>
 
           {/* RIGHT COLUMN: THE DYNAMIC 3D CINEMATIC FILM REEL (65% width) */}
           <div className="lg:col-span-8 relative">
@@ -76,14 +91,25 @@ export default function EngineeringReelSection() {
         {/* THIN GLOWING CRIMSON RED SECTION DIVIDER BEAM                 */}
         {/* ============================================================= */}
         <div className="relative my-2 sm:my-3">
-          <div className="h-[1.5px] w-full bg-gradient-to-r from-netflix-red via-netflix-red/70 to-transparent shadow-[0_0_15px_rgba(229,9,20,0.85)]" />
+          <motion.div
+            initial={prefersReducedMotion ? false : { scaleX: 0, opacity: 0.4 }}
+            animate={isVisible ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0.4 }}
+            transition={prefersReducedMotion ? INSTANT_TRANSITION : { duration: 0.26, ease: EASE_CINEMA }}
+            style={{ transformOrigin: 'left' }}
+            className="h-[1.5px] w-full bg-gradient-to-r from-netflix-red via-netflix-red/70 to-transparent shadow-[0_0_15px_rgba(229,9,20,0.85)]"
+          />
           <div className="absolute top-0 left-0 w-8 h-[2px] bg-white shadow-[0_0_10px_#ffffff]" />
         </div>
 
         {/* ============================================================= */}
         {/* LOWER SECTION: MILESTONES THAT MATTER & AWARDS EXHIBITION     */}
         {/* ============================================================= */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-center py-1">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
+          animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 4 }}
+          transition={prefersReducedMotion ? INSTANT_TRANSITION : { duration: 0.22, ease: EASE_OUT, delay: 0.04 }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-center py-1"
+        >
 
           {/* 1. LEFT SIDE: CHAPTER 02 RECOGNITION & STATS */}
           <div className="lg:col-span-3 flex flex-col justify-center space-y-2">
@@ -169,7 +195,7 @@ export default function EngineeringReelSection() {
               />
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* ============================================================= */}
         {/* BOTTOM SECTION: THE NEXT FRONTIER INFINITE TICKER STRIP       */}

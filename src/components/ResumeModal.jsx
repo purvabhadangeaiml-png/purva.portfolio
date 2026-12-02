@@ -1,22 +1,22 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { X, Download, ExternalLink, FileText, Briefcase, GraduationCap, Code2, Award, Mail, Phone, MapPin, Eye } from 'lucide-react';
 import { sound } from '../utils/soundEffects';
+import { getOrdinaryEntryProps } from '../utils/transitions';
 
 export default function ResumeModal({ isOpen, onClose }) {
+  const prefersReducedMotion = useReducedMotion();
   const [activeTab, setActiveTab] = useState('interactive'); // 'interactive' or 'pdf'
 
   if (!isOpen) return null;
+  const entryProps = getOrdinaryEntryProps(prefersReducedMotion);
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-8 bg-black/85 backdrop-blur-md overflow-hidden select-none">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-8 bg-black/85 overflow-hidden select-none" onClick={onClose}>
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          transition={{ duration: 0.3 }}
+          {...entryProps}
           className="relative w-full max-w-4xl h-[90vh] max-h-[900px] flex flex-col rounded-2xl bg-[#121212] border border-neutral-800 shadow-[0_25px_70px_rgba(0,0,0,0.95)] overflow-hidden"
+          onClick={(e) => e.stopPropagation()}
         >
           {/* HEADER BAR */}
           <div className="relative px-6 py-4 bg-[#181818] border-b border-neutral-800 flex items-center justify-between z-10">
@@ -313,6 +313,5 @@ export default function ResumeModal({ isOpen, onClose }) {
           </div>
         </motion.div>
       </div>
-    </AnimatePresence>
   );
 }

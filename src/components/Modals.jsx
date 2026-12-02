@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { X, Play, Brain, Database, Code, Sparkles, ExternalLink, Search, CheckCircle, ChevronRight, Home, FileText, Layers, Tag } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { PROJECTS } from '../data/projectsData';
 import { sound } from '../utils/soundEffects';
+import { getOrdinaryEntryProps } from '../utils/transitions';
 
 function GitHubIcon({ className = "w-3.5 h-3.5" }) {
   return (
@@ -17,16 +18,15 @@ function GitHubIcon({ className = "w-3.5 h-3.5" }) {
  * Styled like Netflix "More Info" modal with authentic engineering details
  */
 export function AboutQuickModal({ isOpen, onClose, onExplore }) {
+  const prefersReducedMotion = useReducedMotion();
   if (!isOpen) return null;
+  const entryProps = getOrdinaryEntryProps(prefersReducedMotion);
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10 bg-black/80 backdrop-blur-md">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10 bg-black/85" onClick={onClose}>
         <motion.div
-          initial={{ opacity: 0, scale: 0.94, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.94, y: 20 }}
-          transition={{ duration: 0.3 }}
+          {...entryProps}
+          onClick={(e) => e.stopPropagation()}
           className="relative w-full max-w-2xl overflow-hidden rounded-xl bg-[#141414] border border-neutral-800 shadow-[0_20px_60px_rgba(0,0,0,0.9)]"
         >
           {/* Header Banner */}
@@ -131,7 +131,6 @@ export function AboutQuickModal({ isOpen, onClose, onExplore }) {
           </div>
         </motion.div>
       </div>
-    </AnimatePresence>
   );
 }
 
@@ -140,6 +139,7 @@ export function AboutQuickModal({ isOpen, onClose, onExplore }) {
  * Clicking any project immediately opens that exact project modal & centers it on screen
  */
 export function SearchModal({ isOpen, onClose, onSelect, onSelectProject }) {
+  const prefersReducedMotion = useReducedMotion();
   const [query, setQuery] = useState('');
 
   // Quick suggestion tags matching the user's technical stack
@@ -210,17 +210,15 @@ export function SearchModal({ isOpen, onClose, onSelect, onSelectProject }) {
   };
 
   if (!isOpen) return null;
+  const entryProps = getOrdinaryEntryProps(prefersReducedMotion);
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-20 px-3 sm:px-4 bg-black/85 backdrop-blur-md overflow-hidden select-none"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-20 px-3 sm:px-4 bg-black/85 overflow-hidden select-none"
       onClick={onClose}
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.96, y: -20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.96, y: -20 }}
-        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+        {...entryProps}
         className="w-full max-w-2xl rounded-2xl bg-[#141414] border border-neutral-800 shadow-[0_25px_70px_rgba(0,0,0,0.95)] overflow-hidden flex flex-col max-h-[82vh]"
         onClick={(e) => e.stopPropagation()}
       >

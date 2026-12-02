@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, Play, ThumbsUp, Volume2, VolumeX, Check, ExternalLink, ChevronDown, Layers, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { X, Play, ThumbsUp, Volume2, VolumeX, ArrowLeft, ExternalLink } from 'lucide-react';
 import { sound } from '../utils/soundEffects';
 import { PROJECTS } from '../data/projectsData';
+import { EASE_OUT, EASE_CINEMA, INSTANT_TRANSITION } from '../utils/transitions';
 
 // Official GitHub Icon Component
 function GitHubIcon({ className = "w-4 h-4" }) {
@@ -13,28 +14,166 @@ function GitHubIcon({ className = "w-4 h-4" }) {
   );
 }
 
-export default function ProjectDetailModal({ project, isOpen, onClose, onSelectProject }) {
+export default function ProjectDetailModal({
+  project,
+  originMeta = null,
+  isOpen,
+  onClose,
+  onSelectProject,
+}) {
+  const prefersReducedMotion = useReducedMotion();
   const [activeProject, setActiveProject] = useState(project);
   const [isLiked, setIsLiked] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
+
+  const headerPosterRef = useRef(null);
+  const headerImgRef = useRef(null);
+  const activeAnimRef = useRef(null);
+  const closeTimerRef = useRef(null);
+
+  const cancelPendingAnimations = useCallback(() => {
+    if (activeAnimRef.current) {
+      try {
+        activeAnimRef.current.cancel();
+      } catch { }
+      activeAnimRef.current = null;
+    }
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
 
   useEffect(() => {
     setActiveProject(project);
-  }, [project]);
+    setIsClosing(false);
+    cancelPendingAnimations();
+  }, [project, isOpen, cancelPendingAnimations]);
+
+  const restoreScrollAndCarousel = useCallback(() => {
+    if (!originMeta) return;
+    if (originMeta.trackEl && typeof originMeta.trackScrollLeft === 'number') {
+      originMeta.trackEl.scrollLeft = originMeta.trackScrollLeft;
+    }
+    if (typeof originMeta.windowScrollY === 'number' && typeof window !== 'undefined') {
+      window.scrollTo({ top: originMeta.windowScrollY, behavior: 'auto' });
+    }
+  }, [originMeta]);
+
+  const handleClose = useCallback(() => {
+    if (isClosing) {
+      cancelPendingAnimations();
+      restoreScrollAndCarousel();
+      onClose?.();
+      return;
+    }
+
+    restoreScrollAndCarousel();
+
+    if (prefersReducedMotion || !activeProject) {
+      cancelPendingAnimations();
+      onClose?.();
+      return;
+    }
+
+    const headerBox = headerPosterRef.current;
+    const headerImg = headerImgRef.current;
+    const cardPoster =
+      typeof document !== 'undefined'
+        ? document.querySelector(`[data-project-poster-box="${activeProject.id}"]`)
+        : null;
+
+    const cardRect = cardPoster ? cardPoster.getBoundingClientRect() : null;
+    const headerRect = headerBox ? headerBox.getBoundingClientRect() : null;
+    const canFlipBack = Boolean(
+      headerBox &&
+        headerImg &&
+        headerImg.complete &&
+        headerImg.naturalWidth > 0 &&
+        headerRect &&
+        headerRect.width > 0 &&
+        cardRect &&
+        cardRect.width > 0 &&
+        cardRect.bottom > 0 &&
+        cardRect.top < window.innerHeight
+    );
+
+    setIsClosing(true);
+
+    if (canFlipBack && typeof headerBox.animate === 'function') {
+      const dx = cardRect.left + cardRect.width / 2 - (headerRect.left + headerRect.width / 2);
+      const dy = cardRect.top + cardRect.height / 2 - (headerRect.top + headerRect.height / 2);
+      const sx = cardRect.width / headerRect.width;
+      const sy = cardRect.height / headerRect.height;
+
+      activeAnimRef.current = headerBox.animate(
+        [
+          { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
+          { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`, opacity: 0.25 },
+        ],
+        { duration: 200, easing: 'cubic-bezier(0, 0, 0.2, 1)', fill: 'forwards' }
+      );
+      closeTimerRef.current = setTimeout(() => {
+        onClose?.();
+      }, 200);
+    } else {
+      closeTimerRef.current = setTimeout(() => {
+        onClose?.();
+      }, 120);
+    }
+  }, [isClosing, cancelPendingAnimations, restoreScrollAndCarousel, prefersReducedMotion, activeProject, onClose]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') handleClose();
     };
     if (isOpen) {
       window.addEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'hidden';
     }
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'unset';
+      cancelPendingAnimations();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, handleClose, cancelPendingAnimations]);
+
+  // Expand poster into detail header via pure GPU FLIP only when artwork is ready & both positions known
+  useLayoutEffect(() => {
+    if (!isOpen || !activeProject || prefersReducedMotion) return undefined;
+
+    const headerBox = headerPosterRef.current;
+    const headerImg = headerImgRef.current;
+    const originRect = originMeta?.originRect;
+
+    const artworkReady = Boolean(headerImg && headerImg.complete && headerImg.naturalWidth > 0);
+    if (!headerBox || !originRect || !artworkReady || typeof headerBox.animate !== 'function') {
+      return undefined;
+    }
+
+    const targetRect = headerBox.getBoundingClientRect();
+    if (targetRect.width <= 0 || targetRect.height <= 0) return undefined;
+
+    const dx = originRect.left + originRect.width / 2 - (targetRect.left + targetRect.width / 2);
+    const dy = originRect.top + originRect.height / 2 - (targetRect.top + targetRect.height / 2);
+    const sx = originRect.width / targetRect.width;
+    const sy = originRect.height / targetRect.height;
+
+    const anim = headerBox.animate(
+      [
+        { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`, opacity: 0.92 },
+        { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
+      ],
+      { duration: 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' }
+    );
+    activeAnimRef.current = anim;
+
+    return () => {
+      try {
+        anim.cancel();
+      } catch { }
+      if (activeAnimRef.current === anim) activeAnimRef.current = null;
+    };
+  }, [isOpen, activeProject?.id, originMeta, prefersReducedMotion]);
 
   if (!isOpen || !activeProject) return null;
 
@@ -43,47 +182,69 @@ export default function ProjectDetailModal({ project, isOpen, onClose, onSelectP
 
   const handleSwitchProject = (newProj) => {
     sound.playClick();
+    cancelPendingAnimations();
     setActiveProject(newProj);
-    onSelectProject?.(newProj);
+    onSelectProject?.(newProj, originMeta);
     const modalBody = document.getElementById('netflix-modal-body');
-    if (modalBody) modalBody.scrollTo({ top: 0, behavior: 'smooth' });
+    if (modalBody) modalBody.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   };
 
   return (
-    <AnimatePresence>
-      <div 
-        className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-md overflow-hidden select-none"
-        onClick={onClose}
+    <motion.div
+      initial={prefersReducedMotion ? false : { opacity: 0 }}
+      animate={{ opacity: isClosing ? 0 : 1 }}
+      transition={prefersReducedMotion ? INSTANT_TRANSITION : { duration: isClosing ? 0.16 : 0.18, ease: EASE_OUT }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 overflow-hidden select-none"
+      onClick={handleClose}
+    >
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: originMeta?.originRect ? 1 : 0, y: originMeta?.originRect ? 0 : 4 }}
+        animate={{ opacity: isClosing ? 0 : 1, y: 0 }}
+        transition={prefersReducedMotion ? INSTANT_TRANSITION : { duration: 0.2, ease: EASE_OUT }}
+        className="relative w-full max-w-4xl h-[92vh] max-h-[950px] flex flex-col rounded-xl bg-[#181818] border border-neutral-800 shadow-[0_25px_70px_rgba(0,0,0,0.98)] overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
       >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.94, y: 30 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.94, y: 30 }}
-          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full max-w-4xl h-[92vh] max-h-[950px] flex flex-col rounded-xl bg-[#181818] border border-neutral-800 shadow-[0_25px_70px_rgba(0,0,0,0.98)] overflow-hidden"
-          onClick={(e) => e.stopPropagation()}
+        {/* Top-left Back control + Top-right Close button */}
+        <button
+          type="button"
+          onClick={() => {
+            sound.playClick();
+            handleClose();
+          }}
+          aria-label="Back to projects"
+          className="absolute top-4 left-4 z-40 inline-flex items-center space-x-1.5 rounded-full bg-[#181818]/90 px-3 py-1.5 text-xs font-medium text-neutral-200 hover:bg-neutral-800 hover:text-white transition-colors border border-neutral-700 shadow-md cursor-pointer"
         >
-          {/* Close Button (Top-right circular) */}
-          <button
-            onClick={() => {
-              sound.playClick();
-              onClose();
-            }}
-            className="absolute top-4 right-4 z-40 flex h-9 w-9 items-center justify-center rounded-full bg-[#181818]/90 text-white hover:bg-neutral-800 hover:scale-110 transition-all border border-neutral-700 shadow-md"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Back</span>
+        </button>
 
-          {/* SCROLLABLE MODAL CONTAINER */}
-          <div id="netflix-modal-body" className="flex-1 overflow-y-auto overflow-x-hidden text-neutral-300">
-            
-            {/* 1. TOP CINEMATIC BILLBOARD BANNER */}
-            <div className="relative aspect-[16/9] sm:h-[400px] w-full overflow-hidden bg-black">
-              <img
-                src={activeProject.image}
-                alt={activeProject.title}
-                className="w-full h-full object-cover object-center filter brightness-[0.95]"
-              />
+        <button
+          type="button"
+          onClick={() => {
+            sound.playClick();
+            handleClose();
+          }}
+          aria-label="Close project details"
+          className="absolute top-4 right-4 z-40 flex h-9 w-9 items-center justify-center rounded-full bg-[#181818]/90 text-white hover:bg-neutral-800 hover:scale-105 transition-transform border border-neutral-700 shadow-md cursor-pointer"
+        >
+          <X className="w-5 h-5" />
+        </button>
+
+        {/* SCROLLABLE MODAL CONTAINER */}
+        <div id="netflix-modal-body" className="flex-1 overflow-y-auto overflow-x-hidden text-neutral-300">
+
+          {/* 1. TOP CINEMATIC BILLBOARD BANNER */}
+          <div
+            ref={headerPosterRef}
+            style={{ transformOrigin: 'center center' }}
+            className="relative aspect-[16/9] sm:h-[400px] w-full overflow-hidden bg-black"
+          >
+            <img
+              ref={headerImgRef}
+              src={activeProject.image}
+              alt={activeProject.title}
+              className="w-full h-full object-cover object-center filter brightness-[0.95]"
+            />
               {/* Cinematic Netflix Gradient Fade */}
               <div className="absolute inset-0 bg-gradient-to-t from-[#181818] via-[#181818]/30 to-transparent pointer-events-none" />
 
@@ -453,7 +614,6 @@ export default function ProjectDetailModal({ project, isOpen, onClose, onSelectP
 
           </div>
         </motion.div>
-      </div>
-    </AnimatePresence>
+      </motion.div>
   );
 }

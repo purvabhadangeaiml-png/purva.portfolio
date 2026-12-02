@@ -1,12 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import ParticleBackground from './ParticleBackground';
-import { sound } from '../utils/soundEffects';
+import { EASE_OUT, INSTANT_TRANSITION } from '../utils/transitions';
 
-export default function HeroSection({ onScrollNext }) {
+export default function HeroSection() {
+  const prefersReducedMotion = useReducedMotion();
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      setMousePos({ x: 0, y: 0 });
+      return undefined;
+    }
+
     const handleMouseMove = (e) => {
       // Extremely subtle micro-parallax (-3px to +3px) so image stays razor-sharp
       const x = (e.clientX / window.innerWidth - 0.5) * 6;
@@ -16,18 +22,30 @@ export default function HeroSection({ onScrollNext }) {
 
     window.addEventListener('mousemove', handleMouseMove);
     return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
+  }, [prefersReducedMotion]);
 
   return (
     <section className="relative w-full h-screen min-h-[600px] overflow-hidden bg-[#080808] flex flex-col justify-between select-none">
-      
-      {/* 1. CRYSTAL-CLEAR CINEMATIC IMAGE (NO BLUR, SHARP & HIGH-CONTRAST, ZERO OVERLAY ON TEXT) */}
+
+      {/* 1. CRYSTAL-CLEAR CINEMATIC IMAGE (Subtle GPU reveal + micro-parallax) */}
       <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0.88, scale: 1.015 }}
         animate={{
-          x: mousePos.x,
-          y: mousePos.y,
+          opacity: 1,
+          scale: 1,
+          x: prefersReducedMotion ? 0 : mousePos.x,
+          y: prefersReducedMotion ? 0 : mousePos.y,
         }}
-        transition={{ type: 'spring', damping: 50, stiffness: 80 }}
+        transition={
+          prefersReducedMotion
+            ? INSTANT_TRANSITION
+            : {
+                opacity: { duration: 0.24, ease: EASE_OUT },
+                scale: { duration: 0.28, ease: EASE_OUT },
+                x: { type: 'spring', damping: 50, stiffness: 80 },
+                y: { type: 'spring', damping: 50, stiffness: 80 },
+              }
+        }
         className="absolute inset-0 z-0 h-full w-full pointer-events-none"
       >
         <img
@@ -43,8 +61,6 @@ export default function HeroSection({ onScrollNext }) {
 
       {/* 3. SPACER FOR TOP NAVIGATION */}
       <div className="relative z-10 w-full h-20 pointer-events-none" />
-
-
 
     </section>
   );

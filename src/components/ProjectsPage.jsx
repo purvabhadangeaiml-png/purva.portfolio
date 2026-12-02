@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Play, ChevronLeft, ChevronRight, Info } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { Play, ChevronLeft, ChevronRight } from 'lucide-react';
 import ProjectRow, { QuoteCard } from './ProjectRow';
 import ProjectDetailModal from './ProjectDetailModal';
 import { PROJECTS, MY_PROJECTS, MORE_PROJECTS } from '../data/projectsData';
 import { sound } from '../utils/soundEffects';
+import { EASE_OUT, INSTANT_TRANSITION } from '../utils/transitions';
 
 // ─── GitHub Icon ────────────────────────────────────────────────────────────
 function GitHubIcon({ className = 'w-4 h-4' }) {
@@ -50,25 +51,46 @@ function CountdownBar({ duration, running, resetKey }) {
 }
 
 // ─── Main Billboard Slide ─────────────────────────────────────────────────────
-function BillboardSlide({ project, onExplore }) {
+function BillboardSlide({ project, onExplore, prefersReducedMotion }) {
+  const billboardImgRef = useRef(null);
+
+  const handleExploreClick = () => {
+    const imgEl = billboardImgRef.current;
+    const isReady = Boolean(imgEl && imgEl.complete && imgEl.naturalWidth > 0);
+    const rect = imgEl ? imgEl.getBoundingClientRect() : null;
+    const originRect =
+      isReady && rect && rect.width > 0 && rect.height > 0
+        ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
+        : null;
+
+    onExplore(project, {
+      originRect,
+      originCardId: null,
+      trackEl: null,
+      trackScrollLeft: 0,
+      windowScrollY: typeof window !== 'undefined' ? window.scrollY : 0,
+    });
+  };
+
   return (
     <motion.div
       key={project.id}
-      initial={{ opacity: 0 }}
+      initial={prefersReducedMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.7, ease: 'easeInOut' }}
+      exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+      transition={prefersReducedMotion ? INSTANT_TRANSITION : { duration: 0.45, ease: 'easeInOut' }}
       className="absolute inset-0"
     >
       {/* Background Image */}
       <div className="absolute inset-0 overflow-hidden">
         <motion.img
+          ref={billboardImgRef}
           key={project.id + '-img'}
           src={project.image}
           alt={project.title}
-          initial={{ scale: 1.06 }}
+          initial={prefersReducedMotion ? false : { scale: 1.04 }}
           animate={{ scale: 1 }}
-          transition={{ duration: 6, ease: 'easeOut' }}
+          transition={prefersReducedMotion ? INSTANT_TRANSITION : { duration: 6, ease: 'easeOut' }}
           className="w-full h-full object-cover object-center filter brightness-[0.82]"
         />
         {/* Left-to-right cinematic fade */}
@@ -83,9 +105,9 @@ function BillboardSlide({ project, onExplore }) {
       <div className="absolute bottom-8 sm:bottom-14 left-6 sm:left-12 right-6 sm:right-12 z-20 max-w-2xl">
         <motion.div
           key={project.id + '-content'}
-          initial={{ opacity: 0, y: 24 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+          transition={prefersReducedMotion ? INSTANT_TRANSITION : { duration: 0.22, ease: EASE_OUT }}
           className="space-y-3 sm:space-y-4"
         >
           {/* Badge row */}
@@ -124,7 +146,7 @@ function BillboardSlide({ project, onExplore }) {
           {/* Action buttons */}
           <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-1">
             <button
-              onClick={() => onExplore(project)}
+              onClick={handleExploreClick}
               className="flex items-center space-x-2.5 rounded-lg bg-white px-5 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-black hover:bg-neutral-200 transition-all hover:scale-105 active:scale-95 shadow-lg"
             >
               <Play className="w-4 h-4 fill-black" />
@@ -166,7 +188,7 @@ function BillboardSlide({ project, onExplore }) {
 // ─── Auto-Rotating Netflix Hero Billboard ────────────────────────────────────
 const ROTATION_INTERVAL = 5000; // 5 seconds
 
-function NetflixHeroBillboard({ onExplore }) {
+function NetflixHeroBillboard({ onExplore, prefersReducedMotion }) {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [paused, setPaused] = useState(false);
   const [barKey, setBarKey] = useState(0);
@@ -216,6 +238,7 @@ function NetflixHeroBillboard({ onExplore }) {
               key={project.id}
               project={project}
               onExplore={onExplore}
+              prefersReducedMotion={prefersReducedMotion}
             />
           </AnimatePresence>
 
@@ -272,15 +295,33 @@ function NetflixHeroBillboard({ onExplore }) {
 // ─── Main ProjectsPage ────────────────────────────────────────────────────────
 export default function ProjectsPage({
   selectedProject: externalSelected,
+  originMeta: externalOriginMeta,
   onSelectProject: externalOnSelect,
+  onCloseProject: externalOnClose,
 }) {
+  const prefersReducedMotion = useReducedMotion();
   const [internalSelected, setInternalSelected] = useState(null);
+  const [internalOriginMeta, setInternalOriginMeta] = useState(null);
   const selectedProject = externalSelected !== undefined ? externalSelected : internalSelected;
-  const setSelectedProject = externalOnSelect || setInternalSelected;
+  const originMeta = externalOriginMeta !== undefined ? externalOriginMeta : internalOriginMeta;
 
-  const handleExplore = (project) => {
+  const handleSelectProject = (project, meta = null) => {
     sound.playClick();
-    setSelectedProject(project);
+    if (externalOnSelect) {
+      externalOnSelect(project, meta);
+    } else {
+      setInternalOriginMeta(meta);
+      setInternalSelected(project);
+    }
+  };
+
+  const handleCloseProject = () => {
+    if (externalOnClose) {
+      externalOnClose();
+    } else {
+      setInternalSelected(null);
+      setInternalOriginMeta(null);
+    }
   };
 
   return (
@@ -289,10 +330,10 @@ export default function ProjectsPage({
       {/* 1. CHAPTER INTRO */}
       <section className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 sm:pb-12 text-center">
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={prefersReducedMotion ? INSTANT_TRANSITION : { duration: 0.22, ease: EASE_OUT }}
           className="space-y-3"
         >
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-netflix-red/15 border border-netflix-red/30 text-netflix-red text-xs font-mono font-bold tracking-widest uppercase">
@@ -310,33 +351,36 @@ export default function ProjectsPage({
       </section>
 
       {/* 2. AUTO-ROTATING NETFLIX HERO BILLBOARD */}
-      <NetflixHeroBillboard onExplore={handleExplore} />
+      <NetflixHeroBillboard onExplore={handleSelectProject} prefersReducedMotion={prefersReducedMotion} />
 
       {/* 3. PROJECT ROWS */}
       <section className="relative space-y-4 sm:space-y-6 max-w-[1440px] mx-auto">
         <ProjectRow
           categoryTitle="MY PROJECTS"
           projects={MY_PROJECTS}
-          onSelectProject={(p) => setSelectedProject(p)}
+          onSelectProject={handleSelectProject}
           showExploreAll={true}
         />
 
         <ProjectRow
           categoryTitle="MORE PROJECTS"
           projects={MORE_PROJECTS}
-          onSelectProject={(p) => setSelectedProject(p)}
+          onSelectProject={handleSelectProject}
           extraCard={<QuoteCard />}
           showExploreAll={false}
         />
       </section>
 
-      {/* 4. DETAIL MODAL */}
-      <ProjectDetailModal
-        project={selectedProject}
-        isOpen={!!selectedProject}
-        onClose={() => setSelectedProject(null)}
-        onSelectProject={(p) => setSelectedProject(p)}
-      />
+      {/* 4. DETAIL MODAL (Only mounted internally when not controlled by App) */}
+      {externalSelected === undefined && (
+        <ProjectDetailModal
+          project={selectedProject}
+          originMeta={originMeta}
+          isOpen={!!selectedProject}
+          onClose={handleCloseProject}
+          onSelectProject={(p) => handleSelectProject(p, null)}
+        />
+      )}
     </div>
   );
 }

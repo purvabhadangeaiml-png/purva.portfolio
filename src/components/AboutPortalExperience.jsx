@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { Play, FileText, RotateCcw, Clapperboard, ChevronRight } from 'lucide-react';
 import { sound } from '../utils/soundEffects';
+import { EASE_OUT, INSTANT_TRANSITION } from '../utils/transitions';
 
 export default function AboutPortalExperience({
   onExploreProjects,
@@ -340,9 +341,9 @@ export default function AboutPortalExperience({
       {/* ========================================================================= */}
       {(stage === 'poster' || prefersReducedMotion) && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={prefersReducedMotion ? INSTANT_TRANSITION : { duration: 0.22, ease: EASE_OUT }}
           className="relative w-full min-h-screen bg-[#000000] flex items-center justify-center overflow-hidden"
           style={{ backgroundColor: '#000000' }}
         >
@@ -378,7 +379,12 @@ export default function AboutPortalExperience({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center min-h-[78vh]">
 
               {/* LEFT EDITORIAL COLUMN (Exact 42% width matching poster composition) */}
-              <div className="lg:col-span-5 flex flex-col justify-center space-y-4 lg:pr-4">
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={prefersReducedMotion ? INSTANT_TRANSITION : { duration: 0.22, ease: EASE_OUT, delay: 0.04 }}
+                className="lg:col-span-5 flex flex-col justify-center space-y-4 lg:pr-4"
+              >
 
                 {/* Meta Tagline: A DEVFLEX ORIGINAL */}
                 <div className="flex items-center space-x-3">
@@ -500,7 +506,7 @@ export default function AboutPortalExperience({
                   </button>
                 </div>
 
-              </div>
+              </motion.div>
 
               {/* CENTER SPACER: Perfectly frames the model in the backdrop */}
               <div className="hidden lg:block lg:col-span-5 pointer-events-none" />

@@ -19,6 +19,8 @@ export default function ProjectCard({ project, onSelectProject }) {
   const [isLiked, setIsLiked] = useState(false);
 
   const cardRef = useRef(null);
+  const posterBoxRef = useRef(null);
+  const posterImgRef = useRef(null);
   const openTimerRef = useRef(null);
   const closeTimerRef = useRef(null);
 
@@ -114,7 +116,25 @@ export default function ProjectCard({ project, onSelectProject }) {
   const handleCardClick = () => {
     sound.playClick();
     setIsOpen(false);
-    onSelectProject(project);
+
+    const imgEl = posterImgRef.current;
+    const boxEl = posterBoxRef.current;
+    const isArtworkReady = Boolean(imgEl && imgEl.complete && imgEl.naturalWidth > 0);
+    const rect = boxEl ? boxEl.getBoundingClientRect() : null;
+    const originRect =
+      isArtworkReady && rect && rect.width > 0 && rect.height > 0
+        ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
+        : null;
+
+    const trackEl = cardRef.current?.closest('[data-project-row-track]') || null;
+
+    onSelectProject(project, {
+      originRect,
+      originCardId: project.id,
+      trackEl,
+      trackScrollLeft: trackEl ? trackEl.scrollLeft : 0,
+      windowScrollY: typeof window !== 'undefined' ? window.scrollY : 0,
+    });
   };
 
   const handleLiveDemoClick = (e) => {
@@ -151,8 +171,13 @@ export default function ProjectCard({ project, onSelectProject }) {
         onClick={handleCardClick}
       >
         {/* Top 16:9 Image Thumbnail */}
-        <div className="relative aspect-[16/9] w-full overflow-hidden bg-black">
+        <div
+          ref={posterBoxRef}
+          data-project-poster-box={project.id}
+          className="relative aspect-[16/9] w-full overflow-hidden bg-black"
+        >
           <img
+            ref={posterImgRef}
             src={project.image}
             alt={project.title}
             loading="lazy"
