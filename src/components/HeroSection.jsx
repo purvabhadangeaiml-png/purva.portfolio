@@ -25,7 +25,7 @@ export default function HeroSection() {
   }, [prefersReducedMotion]);
 
   return (
-    <section className="relative w-full h-screen min-h-[600px] overflow-hidden bg-[#080808] flex flex-col justify-between select-none">
+    <section className="relative w-full h-full min-h-[420px] md:min-h-[600px] overflow-hidden bg-[#080808] flex flex-col justify-between select-none">
 
       {/* 1. CRYSTAL-CLEAR CINEMATIC IMAGE (Subtle GPU reveal + micro-parallax) */}
       <motion.div

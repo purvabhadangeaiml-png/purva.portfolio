@@ -523,7 +523,7 @@ export default function App() {
           className="relative"
         >
           {/* SECTION 1: APPROVED HERO LANDING */}
-          <section id="home" className="relative w-full h-screen">
+          <section id="home" className="relative w-full h-[64dvh] sm:h-[78dvh] md:h-screen min-h-[420px]">
             <HeroSection />
           </section>
 

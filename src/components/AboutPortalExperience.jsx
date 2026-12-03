@@ -348,10 +348,10 @@ export default function AboutPortalExperience({
           style={{ backgroundColor: '#000000' }}
         >
           {/* ----------------------------------------------------------------- */}
-          {/* EXACT BACKGROUND & MODEL INTEGRATION (WITH BEHIND-GIRL NAME LAYER)*/}
+          {/* EXACT BACKGROUND & MODEL INTEGRATION (Desktop lg+ full-bleed)     */}
           {/* ----------------------------------------------------------------- */}
           <div
-            className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none overflow-hidden bg-[#000000]"
+            className="hidden lg:flex absolute inset-0 z-0 items-center justify-center pointer-events-none overflow-hidden bg-[#000000]"
             style={{
               padding: '2.8cm',
               boxSizing: 'border-box'
@@ -407,10 +407,25 @@ export default function AboutPortalExperience({
           {/* ----------------------------------------------------------------- */}
           {/* EDITORIAL CONTENT OVERLAY — EXACT ALIGNMENT WITH REFERENCE POSTER   */}
           {/* ----------------------------------------------------------------- */}
-          <div className="relative z-10 w-full max-w-[1520px] mx-auto px-6 sm:px-10 lg:px-14 py-10 lg:py-14 flex flex-col justify-between min-h-[90vh]">
+          <div className="relative z-10 w-full max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-14 py-8 sm:py-10 lg:py-14 flex flex-col justify-between min-h-[90vh]">
+
+            {/* Mobile & Half-Window Framed Portrait (prevents text overlapping face < lg) */}
+            <div className="lg:hidden relative w-full max-w-lg mx-auto mb-6 rounded-2xl overflow-hidden border border-neutral-800/80 bg-black shadow-[0_18px_50px_rgba(0,0,0,0.9)]">
+              <div className="relative aspect-[4/3] sm:aspect-[16/10] w-full">
+                <img
+                  src="/assets/about_debut_backdrop_original.jpg?v=3"
+                  alt="Purva Bhadange — Debut Poster Model"
+                  className="w-full h-full object-cover object-[64%_18%] filter contrast-[103%] brightness-[102%] select-none"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none" />
+                <span className="absolute bottom-3 left-4 font-bebas text-netflix-red text-2xl sm:text-3xl tracking-wider drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+                  PURVA BHADANGE
+                </span>
+              </div>
+            </div>
 
             {/* MAIN WIDESCREEN GRID */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center min-h-[78vh]">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center lg:min-h-[78vh]">
 
               {/* LEFT EDITORIAL COLUMN (Exact 42% width matching poster composition) */}
               <motion.div

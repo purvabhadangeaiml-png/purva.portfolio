@@ -293,7 +293,7 @@ export default function ScreeningDetailView({
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] sm:text-xs text-neutral-400 truncate">
+                    <p className="text-[11px] sm:text-xs text-neutral-400 leading-snug break-words">
                       {ach.issuer} &middot; {ach.meta}
                     </p>
                     {ach.linkUrl && (

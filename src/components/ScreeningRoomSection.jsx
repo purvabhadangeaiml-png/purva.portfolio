@@ -108,9 +108,9 @@ export default function ScreeningRoomSection({
       data-screening-lobby="true"
     >
       {/* ================================================================= */}
-      {/* DESKTOP & TABLET (md+): Single-Viewport Architectural Lobby       */}
+      {/* DESKTOP (lg+): Single-Viewport Architectural Lobby                */}
       {/* ================================================================= */}
-      <div className="hidden md:block relative w-full h-[calc(100dvh-var(--nav-height,64px))] min-h-[520px] bg-[#060404] overflow-hidden">
+      <div className="hidden lg:block relative w-full h-[calc(100dvh-var(--nav-height,64px))] min-h-[520px] bg-[#060404] overflow-hidden">
         {/* Shared 1376:768 Coordinate Stage matching object-cover object-center */}
         <div
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
@@ -283,9 +283,9 @@ export default function ScreeningRoomSection({
       </div>
 
       {/* ================================================================= */}
-      {/* MOBILE (< md): Two-by-Two Poster Wall & Single-Tap Navigation     */}
+      {/* MOBILE & HALF-WINDOW (< lg): Two-by-Two Poster Wall & Single-Tap  */}
       {/* ================================================================= */}
-      <div className="md:hidden relative w-full min-h-[calc(100dvh-var(--nav-height,64px))] flex flex-col justify-center py-4 px-4 bg-[#070505]">
+      <div className="lg:hidden relative w-full min-h-[calc(100dvh-var(--nav-height,64px))] flex flex-col justify-center py-6 px-4 sm:px-6 bg-[#070505]">
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -294,7 +294,7 @@ export default function ScreeningRoomSection({
           }}
         />
 
-        <div className="relative z-10 max-w-[360px] mx-auto w-full space-y-3">
+        <div className="relative z-10 max-w-[360px] sm:max-w-[480px] mx-auto w-full space-y-4">
           <div className="text-center space-y-0.5">
             <span className="block font-mono text-[9px] tracking-[0.28em] text-[#b8865c] uppercase font-semibold">
               DEVFLEX SCREENING ROOM

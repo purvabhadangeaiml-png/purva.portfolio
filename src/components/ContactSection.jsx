@@ -358,10 +358,10 @@ export default function ContactSection({
           className="pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-[#080808] to-transparent z-20"
         />
 
-        {/* Wide Desktop Theater Backdrop (2880x1122, height-fitted edge-to-edge with continuous walls & seat rows) */}
+        {/* Wide Desktop Theater Backdrop (lg+ edge-to-edge with continuous walls & seat rows) */}
         <div
           aria-hidden="true"
-          className="hidden md:block absolute inset-0 pointer-events-none select-none overflow-hidden"
+          className="hidden lg:block absolute inset-0 pointer-events-none select-none overflow-hidden"
         >
           <img
             src="/assets/cinema_theater_wide.jpg"
@@ -373,15 +373,15 @@ export default function ContactSection({
         {/* Desktop top ceiling bezel spacer (~5.7% of theater height) */}
         <div
           aria-hidden="true"
-          className="hidden md:block w-full shrink-0 h-[calc(var(--theater-h)*0.057)] pointer-events-none"
+          className="hidden lg:block w-full shrink-0 h-[calc(var(--theater-h)*0.057)] pointer-events-none"
         />
 
-        {/* LIVE HTML PROJECTION SCREEN (aligned inside central ivory screen on desktop; full-width on mobile) */}
-        <div className="relative z-10 w-full flex-1 md:flex-initial md:w-[min(92vw,calc(var(--theater-h)*1.3155))] md:min-h-[calc(var(--theater-h)*0.624)] border-[6px] border-[#090808] md:border-0 flex flex-col justify-center overflow-hidden">
-          {/* Mobile warm-ivory surface (desktop uses the photographic warm-ivory screen directly) */}
+        {/* LIVE HTML PROJECTION SCREEN (aligned inside central ivory screen on desktop; framed full-width on mobile/half-window) */}
+        <div className="relative z-10 w-full flex-1 lg:flex-initial lg:w-[min(92vw,calc(var(--theater-h)*1.3155))] lg:min-h-[calc(var(--theater-h)*0.624)] border-[6px] border-[#090808] lg:border-0 flex flex-col justify-center overflow-hidden">
+          {/* Mobile & half-window warm-ivory surface (desktop lg+ uses the photographic warm-ivory screen directly) */}
           <div
             aria-hidden="true"
-            className="md:hidden pointer-events-none absolute inset-0"
+            className="lg:hidden pointer-events-none absolute inset-0"
             style={{
               background:
                 'radial-gradient(ellipse 92% 86% at 50% 46%, #f1e7d5 0%, #e7dac3 66%, #cfbda1 100%)',
@@ -606,13 +606,13 @@ export default function ContactSection({
         {/* Desktop burgundy seat rows spacer (~31.9% of theater height) */}
         <div
           aria-hidden="true"
-          className="hidden md:block w-full flex-1 min-h-[calc(var(--theater-h)*0.319)] pointer-events-none"
+          className="hidden lg:block w-full flex-1 min-h-[calc(var(--theater-h)*0.319)] pointer-events-none"
         />
 
-        {/* Mobile Decorative Front Seats & Crimson Aisle (separate mobile crop, natural 1754:301 aspect ratio) */}
+        {/* Mobile & Half-Window Decorative Front Seats & Crimson Aisle */}
         <div
           aria-hidden="true"
-          className="md:hidden w-full shrink-0 bg-[#060505] select-none"
+          className="lg:hidden w-full shrink-0 bg-[#060505] select-none"
         >
           <img
             src="/assets/cinema_seats_strip.jpg"

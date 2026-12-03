@@ -102,16 +102,16 @@ function BillboardSlide({ project, onExplore, prefersReducedMotion }) {
       </div>
 
       {/* Content */}
-      <div className="absolute bottom-6 sm:bottom-8 lg:bottom-10 left-6 sm:left-10 lg:left-12 right-6 sm:right-12 z-20 max-w-2xl">
+      <div className="absolute bottom-7 sm:bottom-8 lg:bottom-10 left-4 sm:left-10 lg:left-12 right-4 sm:right-12 z-20 max-w-2xl">
         <motion.div
           key={project.id + '-content'}
           initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={prefersReducedMotion ? INSTANT_TRANSITION : { duration: 0.22, ease: EASE_OUT }}
-          className="space-y-3 sm:space-y-4"
+          className="space-y-2.5 sm:space-y-4"
         >
           {/* Badge row */}
-          <div className="flex items-center space-x-2 text-xs font-mono font-bold tracking-widest uppercase">
+          <div className="flex items-center space-x-2 text-[10px] sm:text-xs font-mono font-bold tracking-widest uppercase">
             <span className="h-2 w-2 rounded-full bg-netflix-red animate-pulse flex-shrink-0" />
             <span className="text-netflix-red">FEATURED DEVFLEX ORIGINAL</span>
             <span className="text-neutral-500">•</span>
@@ -119,7 +119,7 @@ function BillboardSlide({ project, onExplore, prefersReducedMotion }) {
           </div>
 
           {/* Title */}
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-cinematic font-bold text-white drop-shadow-xl tracking-wide leading-tight">
+          <h2 className="text-2xl sm:text-4xl md:text-5xl font-cinematic font-bold text-white drop-shadow-xl tracking-wide leading-tight">
             {project.title}
           </h2>
 
@@ -129,12 +129,12 @@ function BillboardSlide({ project, onExplore, prefersReducedMotion }) {
           </p>
 
           {/* Metric tags — dynamic from project data */}
-          <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] font-mono text-neutral-300">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-0.5 text-[10px] sm:text-[11px] font-mono text-neutral-300">
             {(project.metrics || []).slice(0, 3).map((m, i) => (
               <span
                 key={i}
-                className={`px-2.5 py-1 rounded bg-black/60 border backdrop-blur-sm ${i === 2
-                  ? 'border-netflix-red/50 text-netflix-red font-semibold'
+                className={`px-2 sm:px-2.5 py-0.5 sm:py-1 rounded bg-black/60 border backdrop-blur-sm ${i === 2
+                  ? 'hidden sm:inline-block border-netflix-red/50 text-netflix-red font-semibold'
                   : 'border-neutral-700/80'
                   }`}
               >
@@ -144,12 +144,12 @@ function BillboardSlide({ project, onExplore, prefersReducedMotion }) {
           </div>
 
           {/* Action buttons */}
-          <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-1">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-4 pt-1">
             <button
               onClick={handleExploreClick}
-              className="flex items-center space-x-2.5 rounded-lg bg-white px-5 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-black hover:bg-neutral-200 transition-all hover:scale-105 active:scale-95 shadow-lg"
+              className="flex items-center space-x-2 rounded-lg bg-white px-4 sm:px-6 py-2 sm:py-3 text-xs sm:text-sm font-bold text-black hover:bg-neutral-200 transition-all hover:scale-105 active:scale-95 shadow-lg"
             >
-              <Play className="w-4 h-4 fill-black" />
+              <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-black" />
               <span>Explore Project</span>
             </button>
 
@@ -159,9 +159,9 @@ function BillboardSlide({ project, onExplore, prefersReducedMotion }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => sound.playClick()}
-                className="flex items-center space-x-2 rounded-lg border border-neutral-600 bg-black/60 backdrop-blur-sm px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-white hover:border-white hover:bg-white/10 transition-all active:scale-95"
+                className="flex items-center space-x-1.5 sm:space-x-2 rounded-lg border border-neutral-600 bg-black/60 backdrop-blur-sm px-3.5 sm:px-5 py-2 sm:py-3 text-xs sm:text-sm font-semibold text-white hover:border-white hover:bg-white/10 transition-all active:scale-95"
               >
-                <GitHubIcon className="w-4 h-4" />
+                <GitHubIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span>GitHub Repository</span>
               </a>
             )}
@@ -172,7 +172,7 @@ function BillboardSlide({ project, onExplore, prefersReducedMotion }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => sound.playClick()}
-                className="flex items-center space-x-2 rounded-lg border border-green-600/70 bg-green-950/40 backdrop-blur-sm px-4 py-2.5 sm:py-3 text-xs font-semibold text-green-300 hover:border-green-400 hover:bg-green-900/40 transition-all active:scale-95"
+                className="flex items-center space-x-1.5 sm:space-x-2 rounded-lg border border-green-600/70 bg-green-950/40 backdrop-blur-sm px-3 sm:px-4 py-2 sm:py-3 text-xs font-semibold text-green-300 hover:border-green-400 hover:bg-green-900/40 transition-all active:scale-95"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
                 <span>Live Demo</span>
@@ -232,7 +232,7 @@ function NetflixHeroBillboard({ onExplore, prefersReducedMotion }) {
       {/* Billboard container */}
       <div className="relative flex-1 min-h-0 rounded-2xl overflow-hidden bg-[#121212] border border-neutral-800 shadow-[0_20px_60px_rgba(0,0,0,0.95),0_0_35px_rgba(229,9,20,0.15)]">
         {/* Responsive height canvas filling remaining screen height */}
-        <div className="relative h-[360px] sm:h-[420px] lg:h-full w-full">
+        <div className="relative h-[430px] sm:h-[460px] lg:h-full w-full">
           <AnimatePresence mode="wait">
             <BillboardSlide
               key={project.id}
@@ -242,20 +242,20 @@ function NetflixHeroBillboard({ onExplore, prefersReducedMotion }) {
             />
           </AnimatePresence>
 
-          {/* ── Left / Right Nav Arrows ── */}
+          {/* ── Left / Right Nav Arrows (top-left on mobile so they never overlap text) ── */}
           <button
             onClick={() => { sound.playClick(); goPrev(); }}
             aria-label="Previous project"
-            className="absolute left-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-black/70 border border-neutral-700/80 text-white hover:bg-black hover:border-white flex items-center justify-center transition-all hover:scale-110 active:scale-95 backdrop-blur-sm"
+            className="absolute top-3.5 left-3.5 sm:top-1/2 sm:-translate-y-1/2 sm:left-3 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/70 border border-neutral-700/80 text-white hover:bg-black hover:border-white flex items-center justify-center transition-all hover:scale-110 active:scale-95 backdrop-blur-sm"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
           <button
             onClick={() => { sound.playClick(); goNext(); }}
             aria-label="Next project"
-            className="absolute right-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-black/70 border border-neutral-700/80 text-white hover:bg-black hover:border-white flex items-center justify-center transition-all hover:scale-110 active:scale-95 backdrop-blur-sm"
+            className="absolute top-3.5 left-14 sm:left-auto sm:top-1/2 sm:-translate-y-1/2 sm:right-3 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/70 border border-neutral-700/80 text-white hover:bg-black hover:border-white flex items-center justify-center transition-all hover:scale-110 active:scale-95 backdrop-blur-sm"
           >
-            <ChevronRight className="w-5 h-5" />
+            <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
 
           {/* ── Project counter top-right ── */}
