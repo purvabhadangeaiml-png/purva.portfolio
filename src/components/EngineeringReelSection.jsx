@@ -1,8 +1,12 @@
 import React, { useRef } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
 import FilmstripReel from './FilmstripReel';
 import CertificateAwardsGallery from './CertificateAwardsGallery';
+import { sound } from '../utils/soundEffects';
 import { EASE_OUT, EASE_CINEMA, INSTANT_TRANSITION } from '../utils/transitions';
+
+export const LEETCODE_PROFILE_URL = 'https://leetcode.com/u/purva_bhadange/';
 
 export default function EngineeringReelSection() {
   const prefersReducedMotion = useReducedMotion();
@@ -135,14 +139,26 @@ export default function EngineeringReelSection() {
 
             {/* OVERSIZED CRIMSON STATS COUNTERS */}
             <div className="flex items-center space-x-5 pt-1.5">
-              <div>
-                <span className="block font-sans font-black text-3xl sm:text-4xl text-netflix-red drop-shadow-[0_0_16px_rgba(229,9,20,0.55)] leading-none">
+              <a
+                href={LEETCODE_PROFILE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => sound.playClick()}
+                aria-label="Open LeetCode profile (200+ problems solved)"
+                title="View LeetCode profile"
+                className="group block rounded-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-netflix-red focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
+              >
+                <span className="block font-sans font-black text-3xl sm:text-4xl text-netflix-red drop-shadow-[0_0_16px_rgba(229,9,20,0.55)] group-hover:brightness-110 leading-none transition-all duration-150">
                   200+
                 </span>
-                <span className="block mt-0.5 font-mono text-[8.5px] sm:text-[9.5px] text-neutral-400 uppercase tracking-widest font-semibold leading-tight max-w-[90px]">
+                <span className="block mt-0.5 font-mono text-[8.5px] sm:text-[9.5px] text-neutral-400 group-hover:text-neutral-200 uppercase tracking-widest font-semibold leading-tight max-w-[96px] transition-colors">
                   LEETCODE PROBLEMS SOLVED
+                  <ArrowUpRight
+                    className="inline-block w-2.5 h-2.5 ml-1 -mt-0.5 text-netflix-red opacity-75 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+                    aria-hidden="true"
+                  />
                 </span>
-              </div>
+              </a>
 
               <div className="w-[1px] h-9 bg-neutral-800" />
 

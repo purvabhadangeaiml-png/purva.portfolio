@@ -4,18 +4,26 @@ import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import AboutPortalExperience from './components/AboutPortalExperience';
 import EngineeringReelSection from './components/EngineeringReelSection';
+import ScreeningRoomSection from './components/ScreeningRoomSection';
+import ScreeningDetailView from './components/ScreeningDetailView';
 import ProjectsPage from './components/ProjectsPage';
 import ProjectDetailModal from './components/ProjectDetailModal';
 import ContactSection, { INITIAL_CONTACT_DRAFTS } from './components/ContactSection';
 import IntroAnimation from './components/IntroAnimation';
 import ResumeModal from './components/ResumeModal';
 import { AboutQuickModal, SearchModal, NotificationModal } from './components/Modals';
+import { getScreeningRouteFromPathname } from './data/screeningRoomData';
 import { sound } from './utils/soundEffects';
 import { getOrdinaryEntryProps } from './utils/transitions';
 
 function isStandaloneContactPath() {
   if (typeof window === 'undefined') return false;
   return window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/contact';
+}
+
+function getInitialScreeningRoute() {
+  if (typeof window === 'undefined') return null;
+  return getScreeningRouteFromPathname(window.location.pathname);
 }
 
 function getInitialHashSection() {
@@ -32,15 +40,21 @@ function getInitialHashSection() {
 export default function App() {
   const prefersReducedMotion = useReducedMotion();
   const [isStandaloneContact, setIsStandaloneContact] = useState(() => isStandaloneContactPath());
+  const [screeningRoute, setScreeningRoute] = useState(() => getInitialScreeningRoute());
+  const [screeningOriginMeta, setScreeningOriginMeta] = useState(null);
+  const [returningScreeningMeta, setReturningScreeningMeta] = useState(null);
+  const screeningOriginMetaRef = useRef(null);
+  const closingScreeningViaUiRef = useRef(false);
 
-  // Show cinematic intro on fresh root landing, skip on deep-linked sections or direct /contact
+  // Show cinematic intro on fresh root landing, skip on deep-linked sections, /contact, or /skills*
   const [showIntro, setShowIntro] = useState(() => {
-    if (isStandaloneContactPath()) return false;
+    if (isStandaloneContactPath() || getInitialScreeningRoute()) return false;
     return !getInitialHashSection();
   });
 
   const [currentPage, setCurrentPage] = useState(() => {
     if (isStandaloneContactPath()) return 'Contact';
+    if (getInitialScreeningRoute()) return 'Tech Stack';
     return getInitialHashSection()?.page || 'Home';
   });
 
@@ -77,14 +91,20 @@ export default function App() {
 
   // Sync page title cleanly
   useEffect(() => {
-    document.title = isStandaloneContact
-      ? 'Contact — DEVFLEX | Purva Bhadange'
-      : 'DEVFLEX — Purva Bhadange | AI/ML Engineer';
-  }, [isStandaloneContact]);
+    if (isStandaloneContact) {
+      document.title = 'Contact — DEVFLEX | Purva Bhadange';
+    } else if (screeningRoute?.poster) {
+      document.title = `${screeningRoute.poster.title} — DEVFLEX | Purva Bhadange`;
+    } else if (screeningRoute?.mode === 'lobby') {
+      document.title = 'Screening Room — DEVFLEX | Purva Bhadange';
+    } else {
+      document.title = 'DEVFLEX — Purva Bhadange | AI/ML Engineer';
+    }
+  }, [isStandaloneContact, screeningRoute]);
 
   // Handle initial hash scroll on root & browser Back/Forward (popstate)
   useEffect(() => {
-    if (!isStandaloneContactPath()) {
+    if (!isStandaloneContactPath() && !getInitialScreeningRoute()) {
       const initialSection = getInitialHashSection();
       if (initialSection && initialSection.id !== 'home') {
         setTimeout(() => {
@@ -100,6 +120,16 @@ export default function App() {
         return;
       }
 
+      // If Back to lobby UI already popped the screening detail history entry, ensure we stay on #stack
+      if (closingScreeningViaUiRef.current) {
+        closingScreeningViaUiRef.current = false;
+        setCurrentPage('Tech Stack');
+        requestAnimationFrame(() => {
+          document.getElementById('stack')?.scrollIntoView({ behavior: 'instant' });
+        });
+        return;
+      }
+
       // Close open project modal cleanly on browser Back & restore scroll/carousel
       if (!event.state?.devflexProjectId && selectedProjectMetaRef.current !== undefined) {
         const meta = selectedProjectMetaRef.current;
@@ -111,6 +141,21 @@ export default function App() {
         selectedProjectMetaRef.current = null;
       }
 
+      const nextScreening = getInitialScreeningRoute();
+      const prevScreeningMeta = screeningOriginMetaRef.current;
+      setScreeningRoute(nextScreening);
+
+      if (nextScreening) {
+        setIsStandaloneContact(false);
+        setCurrentPage('Tech Stack');
+        setShowIntro(false);
+        if (nextScreening.mode === 'lobby' && prevScreeningMeta?.slug) {
+          setReturningScreeningMeta({ slug: prevScreeningMeta.slug, fromDetailRect: null });
+        }
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
+
       const onStandaloneContact = isStandaloneContactPath();
       setIsStandaloneContact(onStandaloneContact);
       if (onStandaloneContact) {
@@ -118,6 +163,18 @@ export default function App() {
         setShowIntro(false);
         window.scrollTo({ top: 0 });
       } else {
+        // Returning from Screening Room detail to root stream (#stack)
+        if (prevScreeningMeta?.slug) {
+          setReturningScreeningMeta({ slug: prevScreeningMeta.slug, fromDetailRect: null });
+          setTimeout(() => {
+            document.getElementById('stack')?.scrollIntoView({ behavior: 'instant' });
+          }, 40);
+          screeningOriginMetaRef.current = null;
+          setScreeningOriginMeta(null);
+          setCurrentPage('Tech Stack');
+          return;
+        }
+
         const sec = getInitialHashSection();
         setCurrentPage(sec?.page || 'Home');
         if (sec?.id) {
@@ -136,7 +193,7 @@ export default function App() {
 
   // Scroll-spy updates active nav item naturally without redirecting or resetting scroll
   useEffect(() => {
-    if (isStandaloneContact) return undefined;
+    if (isStandaloneContact || screeningRoute) return undefined;
 
     const handleScroll = () => {
       const contactEl = document.getElementById('contact');
@@ -164,7 +221,7 @@ export default function App() {
     handleScroll();
 
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [isStandaloneContact]);
+  }, [isStandaloneContact, screeningRoute]);
 
   const scrollToSection = useCallback(
     (id) => {
@@ -199,6 +256,10 @@ export default function App() {
       setCurrentPage('Contact');
       if (isStandaloneContact) {
         window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      } else if (screeningRoute) {
+        setScreeningRoute(null);
+        window.history.pushState({}, '', '/#contact');
+        setTimeout(() => scrollToSection('contact'), 60);
       } else {
         window.history.replaceState(null, '', '#contact');
         scrollToSection('contact');
@@ -220,8 +281,9 @@ export default function App() {
 
     setCurrentPage(target.page);
 
-    if (isStandaloneContact) {
+    if (isStandaloneContact || screeningRoute) {
       setIsStandaloneContact(false);
+      setScreeningRoute(null);
       window.history.pushState({}, '', `/${target.hash}`);
       setTimeout(() => {
         scrollToSection(target.id);
@@ -231,6 +293,80 @@ export default function App() {
       scrollToSection(target.id);
     }
   };
+
+  const handleSelectScreeningPoster = useCallback((poster, originMeta) => {
+    if (!poster) return;
+    const cameFromLobbyRoute = screeningRoute?.mode === 'lobby';
+    const fullMeta = {
+      ...originMeta,
+      cameFromRoot: !cameFromLobbyRoute,
+    };
+    screeningOriginMetaRef.current = fullMeta;
+    setScreeningOriginMeta(fullMeta);
+    setReturningScreeningMeta(null);
+    setScreeningRoute({ mode: 'detail', poster });
+    setCurrentPage('Tech Stack');
+    setShowIntro(false);
+
+    if (typeof window !== 'undefined') {
+      window.history.pushState(
+        {
+          ...(window.history.state || {}),
+          devflexSkillsSlug: poster.slug,
+          cameFromRoot: !cameFromLobbyRoute,
+        },
+        '',
+        poster.href
+      );
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [screeningRoute]);
+
+  const handleBackFromScreeningDetail = useCallback(
+    ({ slug, fromDetailRect }) => {
+      const originMeta = screeningOriginMetaRef.current;
+      const cameFromRoot = originMeta?.cameFromRoot ?? true;
+
+      setReturningScreeningMeta({
+        slug,
+        fromDetailRect,
+      });
+
+      if (cameFromRoot) {
+        setScreeningRoute(null);
+        setCurrentPage('Tech Stack');
+        if (typeof window !== 'undefined') {
+          if (window.history.state?.devflexSkillsSlug) {
+            closingScreeningViaUiRef.current = true;
+            window.history.back();
+          } else {
+            window.history.replaceState({}, '', '/#stack');
+          }
+          const snapToStack = () => {
+            document.getElementById('stack')?.scrollIntoView({ behavior: 'instant' });
+          };
+          requestAnimationFrame(snapToStack);
+          setTimeout(snapToStack, 60);
+        }
+      } else {
+        setScreeningRoute({ mode: 'lobby', poster: null });
+        setCurrentPage('Tech Stack');
+        if (typeof window !== 'undefined') {
+          if (window.history.state?.devflexSkillsSlug) {
+            closingScreeningViaUiRef.current = true;
+            window.history.back();
+          } else {
+            window.history.replaceState({}, '', '/skills');
+          }
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+      }
+
+      screeningOriginMetaRef.current = null;
+      setScreeningOriginMeta(null);
+    },
+    []
+  );
 
   const handleReplayIntro = () => {
     try {
@@ -356,8 +492,31 @@ export default function App() {
             />
           </section>
         </motion.main>
+      ) : screeningRoute ? (
+        /* STANDALONE /skills OR /skills/:slug ROUTE — preserves persistent Navbar above */
+        <main
+          key={`route-skills-${screeningRoute.mode}-${screeningRoute.poster?.slug || 'lobby'}`}
+          className="relative"
+          style={{ paddingTop: 'var(--nav-height, 64px)' }}
+        >
+          {screeningRoute.mode === 'detail' && screeningRoute.poster ? (
+            <ScreeningDetailView
+              poster={screeningRoute.poster}
+              originMeta={screeningOriginMeta}
+              backHref={screeningOriginMeta?.cameFromRoot === false ? '/skills' : '/#stack'}
+              onBackToLobby={handleBackFromScreeningDetail}
+              onOpenResume={() => setIsResumeOpen(true)}
+            />
+          ) : (
+            <ScreeningRoomSection
+              onSelectPoster={handleSelectScreeningPoster}
+              returningMeta={returningScreeningMeta}
+              onClearReturningMeta={() => setReturningScreeningMeta(null)}
+            />
+          )}
+        </main>
       ) : (
-        /* CONTINUOUS CINEMATIC STREAM: HOME -> ABOUT -> TECH STACK -> PROJECTS -> CONTACT */
+        /* CONTINUOUS CINEMATIC STREAM: HOME -> ABOUT -> SKILLS SCREENING ROOM -> PROJECTS -> CONTACT */
         <motion.main
           key="route-portfolio"
           {...routeEntryProps}
@@ -376,13 +535,25 @@ export default function App() {
             />
           </section>
 
-          {/* SECTION 3: DYNAMIC 3D CINEMATIC ENGINEERING REEL & RECOGNITION */}
-          <section id="stack" className="relative w-full lg:h-screen lg:max-h-screen overflow-hidden">
-            <EngineeringReelSection />
+          {/* SECTION 3: DEVFLEX SCREENING ROOM (SKILLS & CREDENTIALS LOBBY) */}
+          <section
+            id="stack"
+            className="relative w-full"
+            style={{ scrollMarginTop: 'var(--nav-height, 64px)' }}
+          >
+            <ScreeningRoomSection
+              onSelectPoster={handleSelectScreeningPoster}
+              returningMeta={returningScreeningMeta}
+              onClearReturningMeta={() => setReturningScreeningMeta(null)}
+            />
           </section>
 
           {/* SECTION 4: CINEMATIC PROJECTS SHOWCASE */}
-          <section id="projects" className="relative w-full">
+          <section
+            id="projects"
+            className="relative w-full"
+            style={{ scrollMarginTop: 'var(--nav-height, 64px)' }}
+          >
             <ProjectsPage
               selectedProject={selectedProject}
               originMeta={selectedProjectMeta}

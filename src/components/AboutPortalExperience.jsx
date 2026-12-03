@@ -348,7 +348,7 @@ export default function AboutPortalExperience({
           style={{ backgroundColor: '#000000' }}
         >
           {/* ----------------------------------------------------------------- */}
-          {/* EXACT BACKGROUND & MODEL INTEGRATION (SHRUNK SLIGHTLY BY A LITTLE BIT) */}
+          {/* EXACT BACKGROUND & MODEL INTEGRATION (WITH BEHIND-GIRL NAME LAYER)*/}
           {/* ----------------------------------------------------------------- */}
           <div
             className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none overflow-hidden bg-[#000000]"
@@ -360,6 +360,40 @@ export default function AboutPortalExperience({
             <img
               src="/assets/about_debut_backdrop_original.jpg?v=3"
               alt="Purva Bhadange — Debut Poster Model"
+              className="w-full h-full object-contain object-center filter contrast-[102%] brightness-[101%] select-none"
+              style={{
+                transform: 'translateX(2cm) scale(0.96)',
+                imageRendering: '-webkit-optimize-contrast',
+                maskImage: 'linear-gradient(to bottom, black 85%, transparent 100%)',
+                WebkitMaskImage: 'linear-gradient(to bottom, black 85%, transparent 100%)'
+              }}
+            />
+          </div>
+
+          {/* Giant Faint Vertical Name Layer (sits behind the portrait cutout) */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:flex items-center justify-center absolute inset-y-0 right-[2.5%] xl:right-[4%] z-[1] pointer-events-none select-none overflow-hidden"
+          >
+            <span
+              className="font-bebas text-netflix-red/20 text-[clamp(112px,15vh,188px)] tracking-tight leading-[0.86] [writing-mode:vertical-rl] rotate-180 drop-shadow-[0_0_24px_rgba(229,9,20,0.16)]"
+            >
+              PURVA BHADANGE
+            </span>
+          </div>
+
+          {/* Foreground Portrait Cutout (keeps girl in front if giant name overlaps) */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:flex absolute inset-0 z-[2] items-center justify-center pointer-events-none overflow-hidden"
+            style={{
+              padding: '2.8cm',
+              boxSizing: 'border-box'
+            }}
+          >
+            <img
+              src="/assets/about_debut_portrait_cutout.png"
+              alt=""
               className="w-full h-full object-contain object-center filter contrast-[102%] brightness-[101%] select-none"
               style={{
                 transform: 'translateX(2cm) scale(0.96)',
@@ -522,26 +556,8 @@ export default function AboutPortalExperience({
                   <span className="w-8 h-[2px] bg-netflix-red inline-block" />
                 </div>
 
-                {/* Giant Vertical Red Title: PURVA BHADANGE */}
-                <div className="my-auto py-6 flex items-center justify-center">
-                  <span
-                    className="font-bebas text-netflix-red text-6xl xl:text-7xl 2xl:text-8xl tracking-tight leading-none [writing-mode:vertical-rl] rotate-180 drop-shadow-[0_0_30px_rgba(229,9,20,0.5)] cursor-default"
-                  >
-                    PURVA BHADANGE
-                  </span>
-                </div>
-
-                {/* Bottom Right Credits & Script Accent */}
-                <div className="space-y-3 text-right">
-                  <div>
-                    <span className="block font-mono text-xs font-bold tracking-widest text-white uppercase">
-                      AI/ML ENGINEER
-                    </span>
-                    <span className="block font-mono text-[10px] tracking-widest text-neutral-400 uppercase mt-0.5">
-                      PUNE, INDIA
-                    </span>
-                  </div>
-
+                {/* Bottom Right Script Accent */}
+                <div className="text-right">
                   <div className="pt-2">
                     <span className="font-script text-netflix-red text-2xl xl:text-3xl tracking-wide drop-shadow-[0_0_15px_rgba(229,9,20,0.7)] block">
                       The journey just begins...

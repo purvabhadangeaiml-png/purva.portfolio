@@ -66,9 +66,9 @@ export default function ProjectRow({
   };
 
   return (
-    <div className="relative group/row my-6 sm:my-8 px-4 sm:px-6 lg:px-8">
+    <div className="relative group/row my-2 sm:my-3 px-4 sm:px-6 lg:px-8">
       {/* Category Header with Red Bar (1:1 with user reference in Image 3) */}
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center space-x-2.5">
           <span className="w-1.5 h-5 bg-netflix-red rounded-full shadow-[0_0_8px_#E50914]" />
           <h3 className="text-base sm:text-lg md:text-xl font-bold font-cinematic text-neutral-100 tracking-wider uppercase">
@@ -85,7 +85,7 @@ export default function ProjectRow({
 
       {/* Row Carousel Track Container */}
       <div className="relative">
-        
+
         {/* Left Scroll Arrow */}
         {showLeftArrow && (
           <button

@@ -102,7 +102,7 @@ function BillboardSlide({ project, onExplore, prefersReducedMotion }) {
       </div>
 
       {/* Content */}
-      <div className="absolute bottom-8 sm:bottom-14 left-6 sm:left-12 right-6 sm:right-12 z-20 max-w-2xl">
+      <div className="absolute bottom-6 sm:bottom-8 lg:bottom-10 left-6 sm:left-10 lg:left-12 right-6 sm:right-12 z-20 max-w-2xl">
         <motion.div
           key={project.id + '-content'}
           initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
@@ -222,7 +222,7 @@ function NetflixHeroBillboard({ onExplore, prefersReducedMotion }) {
 
   return (
     <section
-      className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 sm:mb-12"
+      className="relative w-full max-w-7xl mx-auto flex-1 min-h-0 flex flex-col"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -230,9 +230,9 @@ function NetflixHeroBillboard({ onExplore, prefersReducedMotion }) {
       <div className="absolute -inset-1 rounded-3xl bg-gradient-to-r from-netflix-red/20 via-transparent to-netflix-red/10 blur-2xl opacity-60 pointer-events-none" />
 
       {/* Billboard container */}
-      <div className="relative rounded-2xl overflow-hidden bg-[#121212] border border-neutral-800 shadow-[0_20px_60px_rgba(0,0,0,0.95),0_0_35px_rgba(229,9,20,0.15)]">
-        {/* Fixed height canvas */}
-        <div className="relative h-[380px] sm:h-[460px] md:h-[520px] w-full">
+      <div className="relative flex-1 min-h-0 rounded-2xl overflow-hidden bg-[#121212] border border-neutral-800 shadow-[0_20px_60px_rgba(0,0,0,0.95),0_0_35px_rgba(229,9,20,0.15)]">
+        {/* Responsive height canvas filling remaining screen height */}
+        <div className="relative h-[360px] sm:h-[420px] lg:h-full w-full">
           <AnimatePresence mode="wait">
             <BillboardSlide
               key={project.id}
@@ -325,36 +325,39 @@ export default function ProjectsPage({
   };
 
   return (
-    <div className="relative bg-[#080808] text-white pt-8 sm:pt-12 pb-10 sm:pb-14 select-none overflow-x-hidden">
+    <div className="relative bg-[#080808] text-white select-none overflow-x-hidden">
 
-      {/* 1. CHAPTER INTRO */}
-      <section className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 sm:pb-12 text-center">
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={prefersReducedMotion ? INSTANT_TRANSITION : { duration: 0.22, ease: EASE_OUT }}
-          className="space-y-3"
-        >
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-netflix-red/15 border border-netflix-red/30 text-netflix-red text-xs font-mono font-bold tracking-widest uppercase">
-            <span>CHAPTER 02 &bull; THE COLLECTION</span>
-          </div>
+      {/* SCREEN 1: CHAPTER INTRO + AUTO-ROTATING HERO BILLBOARD (Fits 1 viewport below navbar) */}
+      <div className="lg:h-[calc(100dvh-var(--nav-height,64px))] lg:min-h-[580px] max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-5 sm:pt-5 sm:pb-6 flex flex-col justify-between gap-3 sm:gap-4">
+        {/* 1. CHAPTER INTRO */}
+        <section className="relative text-center shrink-0">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={prefersReducedMotion ? INSTANT_TRANSITION : { duration: 0.22, ease: EASE_OUT }}
+            className="space-y-1.5 sm:space-y-2"
+          >
+            <div className="inline-flex items-center space-x-2 px-3 py-0.5 rounded-full bg-netflix-red/15 border border-netflix-red/30 text-netflix-red text-[11px] font-mono font-bold tracking-widest uppercase">
+              <span>CHAPTER 02 &bull; THE COLLECTION</span>
+            </div>
 
-          <h1 className="metallic-title font-cinematic font-bold text-3xl sm:text-5xl md:text-6xl tracking-wider uppercase">
-            ENGINEERED TO MAKE AN IMPACT.
-          </h1>
+            <h1 className="metallic-title font-cinematic font-bold text-2xl sm:text-4xl lg:text-[44px] leading-tight tracking-wider uppercase">
+              ENGINEERED TO MAKE AN IMPACT.
+            </h1>
 
-          <p className="max-w-2xl mx-auto font-serif italic text-neutral-300 text-sm sm:text-base md:text-lg leading-relaxed">
-            "Ideas transformed into intelligent systems. Explore the work, the experiments and the engineering behind them."
-          </p>
-        </motion.div>
-      </section>
+            <p className="max-w-2xl mx-auto font-serif italic text-neutral-300 text-xs sm:text-sm md:text-base leading-snug">
+              "Ideas transformed into intelligent systems. Explore the work, the experiments and the engineering behind them."
+            </p>
+          </motion.div>
+        </section>
 
-      {/* 2. AUTO-ROTATING NETFLIX HERO BILLBOARD */}
-      <NetflixHeroBillboard onExplore={handleSelectProject} prefersReducedMotion={prefersReducedMotion} />
+        {/* 2. AUTO-ROTATING NETFLIX HERO BILLBOARD */}
+        <NetflixHeroBillboard onExplore={handleSelectProject} prefersReducedMotion={prefersReducedMotion} />
+      </div>
 
-      {/* 3. PROJECT ROWS */}
-      <section className="relative space-y-4 sm:space-y-6 max-w-[1440px] mx-auto">
+      {/* SCREEN 2: PROJECT ROWS (MY PROJECTS + MORE PROJECTS fit cleanly in 1 viewport below navbar) */}
+      <section className="relative lg:min-h-[calc(100dvh-var(--nav-height,64px))] flex flex-col justify-center gap-3 sm:gap-4 py-4 sm:py-5 max-w-[1440px] mx-auto">
         <ProjectRow
           categoryTitle="MY PROJECTS"
           projects={MY_PROJECTS}

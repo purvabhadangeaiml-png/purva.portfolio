@@ -1,12 +1,27 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Check, Copy, ArrowUpRight, ArrowLeft } from 'lucide-react';
+import { Check, Copy, ArrowUpRight, ArrowLeft, Phone } from 'lucide-react';
 import { sound } from '../utils/soundEffects';
 import { EASE_CINEMA } from '../utils/transitions';
 
 export const CONTACT_EMAIL = 'purvabhadange06@gmail.com';
+export const CONTACT_PHONE = '9527018240';
+export const LINKEDIN_PROFILE_URL = 'https://linkedin.com/in/purva-b-660982259';
 export const GITHUB_PROFILE_URL = 'https://github.com/PurvaBhadange';
 export const HEADLINE_TEXT = 'What should we build next?';
+
+function LinkedInIcon({ className = 'w-3.5 h-3.5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+    </svg>
+  );
+}
 
 export const CONTACT_REASONS = [
   {
@@ -52,6 +67,7 @@ export default function ContactSection({
   const [internalDrafts, setInternalDrafts] = useState(INITIAL_CONTACT_DRAFTS);
   const [transitionKey, setTransitionKey] = useState(0);
   const [copyStatus, setCopyStatus] = useState('idle'); // 'idle' | 'copied' | 'error'
+  const [showPhone, setShowPhone] = useState(false);
 
   const [screenLit, setScreenLit] = useState(() => Boolean(prefersReducedMotion));
   const [revealedChars, setRevealedChars] = useState(() =>
@@ -492,7 +508,7 @@ export default function ContactSection({
                 />
               </div>
 
-              {/* Action Row: Open Email Draft + Copy Email + Selectable Fallback */}
+              {/* Action Row: Open Email Draft + Copy Email + Phone / LinkedIn Icons + Selectable Fallback */}
               <div
                 ref={actionsRef}
                 className="flex flex-wrap items-center gap-x-5 gap-y-2.5"
@@ -524,6 +540,50 @@ export default function ContactSection({
                     </>
                   )}
                 </button>
+
+                {/* Compact Icon-Only Direct Channels (Phone reveal + LinkedIn profile) */}
+                <div className="inline-flex items-center gap-2.5">
+                  <div className="inline-flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        setShowPhone((prev) => !prev);
+                      }}
+                      aria-expanded={showPhone}
+                      aria-label={showPhone ? 'Hide phone number' : 'Show phone number'}
+                      title={showPhone ? 'Hide phone number' : 'Phone'}
+                      className={`inline-flex items-center justify-center p-1.5 rounded-xs transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9e1b24] focus-visible:ring-offset-2 focus-visible:ring-offset-[#ece0cc] ${
+                        showPhone
+                          ? 'text-[#8e141c]'
+                          : 'text-[#2c241d] hover:text-[#8e141c]'
+                      }`}
+                    >
+                      <Phone className="w-3.5 h-3.5 opacity-85" aria-hidden="true" />
+                    </button>
+                    {showPhone && (
+                      <a
+                        href={`tel:${CONTACT_PHONE}`}
+                        onClick={() => sound.playClick()}
+                        className="font-sans text-xs sm:text-sm font-medium text-[#8e141c] hover:text-[#751017] border-b border-dotted border-[#8e141c]/55 pb-0.5 select-all transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9e1b24] focus-visible:ring-offset-2 focus-visible:ring-offset-[#ece0cc] rounded-xs"
+                      >
+                        {CONTACT_PHONE}
+                      </a>
+                    )}
+                  </div>
+
+                  <a
+                    href={LINKEDIN_PROFILE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => sound.playClick()}
+                    aria-label="Open LinkedIn profile"
+                    title="LinkedIn"
+                    className="inline-flex items-center justify-center p-1.5 rounded-xs text-[#2c241d] hover:text-[#8e141c] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9e1b24] focus-visible:ring-offset-2 focus-visible:ring-offset-[#ece0cc]"
+                  >
+                    <LinkedInIcon className="w-4 h-4 opacity-85" />
+                  </a>
+                </div>
 
                 {/* Selectable Fallback Email Address */}
                 <span className="sm:ml-auto font-sans text-[11px] sm:text-xs text-[#4b4036]/90 select-all cursor-text border-b border-dotted border-[#4b4036]/45 pb-0.5">
